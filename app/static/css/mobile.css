@@ -1,0 +1,356 @@
+/* ==============================================
+   StockWise - Mobile Responsive Styles (PWA)
+   Targets: phones (< 768px), tablets (< 1024px)
+   ============================================== */
+
+/* ---- Bottom Navigation Bar (Mobile only) ---- */
+.bottom-nav {
+    display: none; /* hidden on desktop */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background-color: #111827;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    z-index: 200;
+    padding: 0 8px;
+    padding-bottom: env(safe-area-inset-bottom); /* iPhone notch support */
+    backdrop-filter: blur(12px);
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.4);
+}
+
+.bottom-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    height: 100%;
+}
+
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: #6b7280;
+    padding: 6px 10px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    min-width: 44px;
+    min-height: 44px; /* accessible tap target */
+}
+
+.bottom-nav-item i {
+    font-size: 20px;
+    transition: transform 0.2s ease;
+}
+
+.bottom-nav-item span {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.bottom-nav-item.active {
+    color: #38bdf8;
+    background-color: rgba(56, 189, 248, 0.1);
+}
+
+.bottom-nav-item.active i {
+    transform: translateY(-2px);
+}
+
+.bottom-nav-item:hover {
+    color: #f9fafb;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+/* Highlight the center POS button */
+.bottom-nav-item.nav-pos {
+    background: linear-gradient(135deg, #38bdf8, #10b981);
+    color: #0b0f19;
+    border-radius: 16px;
+    padding: 10px 16px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+    font-weight: 700;
+}
+
+.bottom-nav-item.nav-pos.active {
+    background: linear-gradient(135deg, #0ea5e9, #059669);
+    color: #fff;
+}
+
+/* ---- PWA Install Banner ---- */
+.pwa-install-banner {
+    display: none;
+    position: fixed;
+    bottom: 72px; /* above bottom nav */
+    left: 12px;
+    right: 12px;
+    background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(11, 15, 25, 0.98));
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 16px;
+    padding: 16px;
+    z-index: 300;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(56, 189, 248, 0.1);
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    backdrop-filter: blur(20px);
+}
+
+.pwa-install-banner.visible {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pwa-install-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #38bdf8;
+    flex-shrink: 0;
+}
+
+.pwa-install-text {
+    flex-grow: 1;
+}
+
+.pwa-install-text strong {
+    display: block;
+    font-size: 14px;
+    color: #f9fafb;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 600;
+}
+
+.pwa-install-text span {
+    font-size: 12px;
+    color: #9ca3af;
+    line-height: 1.4;
+}
+
+.pwa-install-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.btn-pwa-install {
+    background: linear-gradient(135deg, #38bdf8, #10b981);
+    color: #0b0f19;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+}
+
+.btn-pwa-dismiss {
+    background: transparent;
+    color: #6b7280;
+    border: none;
+    font-size: 11px;
+    cursor: pointer;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+    padding: 2px;
+}
+
+/* ---- Tablet (768px - 1024px) ---- */
+@media (max-width: 1024px) {
+    .nav-toggle-btn {
+        display: block !important;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    .sidebar.active {
+        transform: translateX(0);
+        box-shadow: 4px 0 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Overlay when sidebar is open */
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 99;
+        backdrop-filter: blur(2px);
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    .main-viewport {
+        margin-left: 0 !important;
+    }
+
+    .content-body {
+        padding: 20px;
+    }
+}
+
+/* ---- Phone (< 768px) ---- */
+@media (max-width: 768px) {
+    /* Show bottom nav, hide desktop sidebar toggle */
+    .bottom-nav {
+        display: block;
+    }
+
+    /* Push content up to not hide behind bottom nav */
+    .content-body {
+        padding: 16px;
+        padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+
+    /* Top navbar adjustments */
+    .top-navbar {
+        height: 58px;
+        padding: 0 16px;
+    }
+
+    .page-title {
+        font-size: 18px;
+    }
+
+    /* Toast notifications on mobile - show at top center */
+    .toast-container {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+    }
+
+    .toast {
+        min-width: unset;
+        width: 100%;
+    }
+
+    /* Stat cards - 2 per row on phones */
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* Cards on mobile */
+    .glass-card {
+        padding: 16px;
+    }
+
+    /* Tables scroll horizontally on mobile */
+    .table-responsive {
+        border-radius: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Bigger tap targets for buttons */
+    .btn {
+        padding: 12px 16px;
+        font-size: 14px;
+        min-height: 44px;
+    }
+
+    /* Form controls - bigger for touch */
+    .form-control {
+        padding: 14px 16px;
+        font-size: 16px; /* prevents iOS auto-zoom */
+    }
+
+    /* Badges responsive */
+    .badge {
+        font-size: 10px;
+        padding: 3px 8px;
+    }
+
+    /* Dashboard stat cards - compact */
+    .glass-card h2 {
+        font-size: 26px !important;
+    }
+}
+
+/* ---- Very small screens (< 360px) ---- */
+@media (max-width: 360px) {
+    .grid-4,
+    .grid-3,
+    .grid-2 {
+        grid-template-columns: 1fr !important;
+    }
+
+    .bottom-nav-item span {
+        display: none; /* only icons on tiny screens */
+    }
+
+    .top-navbar {
+        height: 52px;
+    }
+}
+
+/* ---- PWA Standalone mode (installed app) ---- */
+@media (display-mode: standalone) {
+    /* Account for status bar on phones */
+    body {
+        padding-top: env(safe-area-inset-top);
+    }
+
+    /* Slightly taller top bar when in app mode */
+    .top-navbar {
+        height: 60px;
+    }
+}
+
+/* ---- Slide-up animation for install banner ---- */
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ---- Pull-to-refresh indicator (visual only) ---- */
+.ptr-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    color: #38bdf8;
+    font-size: 13px;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.ptr-indicator.visible {
+    opacity: 1;
+}

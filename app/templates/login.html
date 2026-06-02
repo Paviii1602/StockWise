@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>StockWise - Sign In</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#38bdf8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StockWise">
+    <meta name="description" content="Retail Inventory & Customer Credit Management System">
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-512x512.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-512x512.png') }}">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Design Files -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+    
+    <style>
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+                        var(--bg-primary);
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--border-radius-md);
+            background: var(--color-primary-glow);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 15px auto;
+            box-shadow: 0 0 20px var(--color-primary-glow);
+        }
+        
+        .login-header h1 {
+            font-family: var(--font-heading);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .credentials-tip {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: var(--border-radius-sm);
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px dashed var(--border-glass);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .credentials-tip code {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <div class="toast-content">
+                            {% if category == 'success' %}
+                                <i class="fa-solid fa-circle-check" style="color: var(--color-success); margin-right: 8px;"></i>
+                            {% else %}
+                                <i class="fa-solid fa-triangle-exclamation" style="color: var(--color-danger); margin-right: 8px;"></i>
+                            {% endif %}
+                            {{ message }}
+                        </div>
+                        <button class="toast-close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="login-wrapper">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-logo">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <h1>Welcome to StockWise</h1>
+                <p>Retail Shop Management Platform</p>
+            </div>
+            
+            <div class="glass-card">
+                <form action="{{ url_for('auth.login', next=request.args.get('next')) }}" method="POST">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <div style="position: relative;">
+                            <i class="fa-regular fa-user" style="position: absolute; left: 15px; top: 15px; color: var(--text-muted);"></i>
+                            <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" style="padding-left: 42px;" required autofocus>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 25px;">
+                        <label for="password" class="form-label">Password</label>
+                        <div style="position: relative;">
+                            <i class="fa-solid fa-lock" style="position: absolute; left: 15px; top: 15px; color: var(--text-muted);"></i>
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" style="padding-left: 42px;" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                    </button>
+                </form>
+            </div>
+            
+            <div class="credentials-tip">
+                <i class="fa-solid fa-circle-info" style="margin-right: 6px;"></i>
+                Default System Account: Username: <code>admin</code> | Password: <code>admin123</code>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

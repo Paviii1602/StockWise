@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}StockWise - Product Inventory{% endblock %}
+{% block page_header %}Product Inventory{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="margin-bottom: 25px;">
+    <!-- Filters & Action Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 12px; flex-grow: 1; max-width: 600px;">
+            <!-- Live Search Input -->
+            <div style="position: relative; flex-grow: 1;">
+                <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 15px; top: 13px; color: var(--text-muted);"></i>
+                <input type="text" id="search-input" class="form-control" placeholder="Search by name or barcode..." value="{{ query }}" style="padding-left: 42px;">
+            </div>
+            
+            <!-- Category Filter Dropdown -->
+            <select id="category-filter" class="form-control" style="width: 180px;">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <!-- Add Product Action Button -->
+        <a href="{{ url_for('inventory.add') }}" class="btn btn-primary" id="add">
+            <i class="fa-solid fa-plus"></i> Add Product
+        </a>
+    </div>
+</div>
+
+<!-- Product Table Card -->
+<div class="glass-card">
+    <div class="table-responsive">
+        <table class="table-glass">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Purchase Price</th>
+                    <th>Selling Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="inventory-table-body">
+                {% include "inventory/_table_rows.html" %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+        const tableBody = document.getElementById('inventory-table-body');
+        
+        // 1. AJAX live search & filter
+        function fetchFilteredProducts() {
+            const q = searchInput.value;
+            const cat = categoryFilter.value;
+            
+            // Build request URL
+            const url = new URL(window.location.origin + "{{ url_for('inventory.index') }}");
+            url.searchParams.append('q', q);
+            url.searchParams.append('category', cat);
+            
+            fetch(url, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                tableBody.innerHTML = data.html;
+                bindStockAdjustmentEvents(); // Re-bind dynamic events after table redraw
+            })
+            .catch(err => console.error("Error fetching filtered inventory: ", err));
+        }
+        
+        let debounceTimer;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(fetchFilteredProducts, 300); // 300ms debounce
+        });
+        
+        categoryFilter.addEventListener('change', fetchFilteredProducts);
+
+        // 2. Inline stock adjustments via API
+        function bindStockAdjustmentEvents() {
+            const adjustButtons = document.querySelectorAll('.btn-stock-adjust');
+            adjustButtons.forEach(button => {
+                // Remove existing listeners if duplicate binding
+                button.replaceWith(button.cloneNode(true));
+            });
+
+            // Re-select and add event listener
+            document.querySelectorAll('.btn-stock-adjust').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = this.getAttribute('data-id');
+                    const change = parseInt(this.getAttribute('data-change'));
+                    const stockValSpan = document.getElementById(`stock-val-${productId}`);
+                    const badge = document.getElementById(`stock-badge-${productId}`);
+                    
+                    fetch(`/inventory/update-stock/${productId}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ change: change })
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            stockValSpan.textContent = data.new_quantity;
+                            
+                            // Dynamically update stock alert badge
+                            if (data.is_low) {
+                                badge.className = "badge badge-danger";
+                                badge.innerHTML = `Low Stock`;
+                            } else {
+                                badge.className = "badge badge-success";
+                                badge.textContent = "In Stock";
+                            }
+                        } else {
+                            // Show browser alert on invalid decrement
+                            alert(data.message);
+                        }
+                    })
+                    .catch(err => console.error("Stock adjustment failed: ", err));
+                });
+            });
+        }
+
+        // Initialize events
+        bindStockAdjustmentEvents();
+    });
+</script>
+{% endblock %}

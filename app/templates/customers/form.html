@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if customer %}StockWise - Edit {{ customer.name }}{% else %}StockWise - Register Customer{% endif %}
+{% endblock %}
+
+{% block page_header %}
+    {% if customer %}Edit Customer Profile <span style="font-weight: 400; color: var(--text-muted);">#{{ customer.id }}</span>{% else %}Register Customer{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 25px; font-weight: 600; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px;">
+            <i class="fa-solid {% if customer %}fa-user-pen{% else %}fa-user-plus{% endif %}" style="color: var(--color-success); margin-right: 8px;"></i>
+            Customer Credentials
+        </h3>
+        
+        <form action="{% if customer %}{{ url_for('customers.edit', id=customer.id) }}{% else %}{{ url_for('customers.add') }}{% endif %}" method="POST">
+            <!-- 1. Customer Name -->
+            <div class="form-group">
+                <label for="name" class="form-label">Full Name *</label>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-user" style="position: absolute; left: 15px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Rajesh Kumar" value="{{ customer.name if customer else '' }}" style="padding-left: 42px;" required autofocus>
+                </div>
+            </div>
+            
+            <!-- 2. Phone Number -->
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number *</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-phone" style="position: absolute; left: 15px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g. 9876543210" value="{{ customer.phone if customer else '' }}" style="padding-left: 42px;" required>
+                </div>
+            </div>
+            
+            <!-- 3. Email (optional) -->
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label for="email" class="form-label">Email Address (Optional)</label>
+                <div style="position: relative;">
+                    <i class="fa-regular fa-envelope" style="position: absolute; left: 15px; top: 14px; color: var(--text-muted);"></i>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="e.g. rajesh@gmail.com" value="{{ customer.email if customer and customer.email else '' }}" style="padding-left: 42px;">
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <a href="{{ url_for('customers.index') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fa-regular fa-floppy-disk"></i> Save Customer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

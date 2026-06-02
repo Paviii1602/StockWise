@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {% if product %}StockWise - Edit {{ product.name }}{% else %}StockWise - Add Product{% endif %}
+{% endblock %}
+
+{% block page_header %}
+    {% if product %}Edit Product <span style="font-weight: 400; color: var(--text-muted);">#{{ product.id }}</span>{% else %}Add New Product{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 25px; font-weight: 600; border-bottom: 1px solid var(--border-glass); padding-bottom: 12px;">
+            <i class="fa-solid {% if product %}fa-box-open{% else %}fa-plus{% endif %}" style="color: var(--color-primary); margin-right: 8px;"></i>
+            Product Details
+        </h3>
+        
+        <form action="{% if product %}{{ url_for('inventory.edit', id=product.id) }}{% else %}{{ url_for('inventory.add') }}{% endif %}" method="POST">
+            <!-- 1. Product Name -->
+            <div class="form-group">
+                <label for="name" class="form-label">Product Name *</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Parle-G Biscuit 80g" value="{{ product.name if product else '' }}" required>
+            </div>
+            
+            <div class="grid-2">
+                <!-- 2. Barcode (optional) -->
+                <div class="form-group">
+                    <label for="barcode" class="form-label">Barcode (Optional)</label>
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-barcode" style="position: absolute; left: 15px; top: 14px; color: var(--text-muted);"></i>
+                        <input type="text" id="barcode" name="barcode" class="form-control" placeholder="Scan or enter code" value="{{ product.barcode if product and product.barcode else '' }}" style="padding-left: 42px;">
+                    </div>
+                </div>
+                
+                <!-- 3. Category -->
+                <div class="form-group">
+                    <label for="category" class="form-label">Category *</label>
+                    <input type="text" id="category" name="category" class="form-control" placeholder="e.g. Snacks, Groceries, Dairy" value="{{ product.category if product else '' }}" list="categories-list" required>
+                    <datalist id="categories-list">
+                        <option value="Groceries">
+                        <option value="Snacks & Sweets">
+                        <option value="Dairy & Bakery">
+                        <option value="Beverages">
+                        <option value="Personal Care">
+                        <option value="Household items">
+                    </datalist>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <!-- 4. Purchase Price -->
+                <div class="form-group">
+                    <label for="purchase_price" class="form-label">Purchase Price (Wholesale) *</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 15px; top: 11px; color: var(--text-muted); font-weight: 500;">₹</span>
+                        <input type="number" step="0.01" min="0" id="purchase_price" name="purchase_price" class="form-control" placeholder="0.00" value="{{ product.purchase_price if product else '' }}" style="padding-left: 30px;" required>
+                    </div>
+                </div>
+                
+                <!-- 5. Selling Price -->
+                <div class="form-group">
+                    <label for="selling_price" class="form-label">Selling Price (Retail) *</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 15px; top: 11px; color: var(--text-muted); font-weight: 500;">₹</span>
+                        <input type="number" step="0.01" min="0" id="selling_price" name="selling_price" class="form-control" placeholder="0.00" value="{{ product.selling_price if product else '' }}" style="padding-left: 30px;" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <!-- 6. Initial Stock Quantity -->
+                <div class="form-group">
+                    <label for="stock_quantity" class="form-label">Stock Quantity *</label>
+                    <input type="number" min="0" id="stock_quantity" name="stock_quantity" class="form-control" placeholder="e.g. 50" value="{{ product.stock_quantity if product else '0' }}" required>
+                </div>
+                
+                <!-- 7. Minimum Stock Level -->
+                <div class="form-group">
+                    <label for="min_stock_level" class="form-label">Minimum Stock Alert Level *</label>
+                    <input type="number" min="0" id="min_stock_level" name="min_stock_level" class="form-control" placeholder="Default alert at 5 units" value="{{ product.min_stock_level if product else '5' }}" required>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 12px; margin-top: 15px; justify-content: flex-end;">
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-regular fa-floppy-disk"></i> Save Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

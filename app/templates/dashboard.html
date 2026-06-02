@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}StockWise - Dashboard{% endblock %}
+{% block page_header %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="grid-4" style="margin-bottom: 30px;">
+    <!-- Metric 1: Total Products -->
+    <div class="glass-card hover-scale" style="position: relative; overflow: hidden;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 500; text-transform: uppercase;">Total Products</span>
+                <h2 style="font-size: 32px; font-family: var(--font-heading); margin-top: 8px; font-weight: 700;">{{ total_products }}</h2>
+            </div>
+            <div style="background-color: var(--color-primary-glow); color: var(--color-primary); width: 45px; height: 45px; border-radius: var(--border-radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 12px; color: var(--text-muted);">
+            <a href="{{ url_for('inventory.index') }}" style="color: var(--color-primary); text-decoration: none;">View Inventory <i class="fa-solid fa-arrow-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+        </div>
+    </div>
+
+    <!-- Metric 2: Low Stock Alert -->
+    <div class="glass-card hover-scale">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 500; text-transform: uppercase;">Low Stock Items</span>
+                <h2 style="font-size: 32px; font-family: var(--font-heading); margin-top: 8px; font-weight: 700; color: {% if low_stock_products > 0 %}var(--color-danger){% else %}var(--text-primary){% endif %};">
+                    {{ low_stock_products }}
+                </h2>
+            </div>
+            <div style="background-color: {% if low_stock_products > 0 %}var(--color-danger-glow){% else %}rgba(255, 255, 255, 0.03){% endif %}; color: {% if low_stock_products > 0 %}var(--color-danger){% else %}var(--text-muted){% endif %}; width: 45px; height: 45px; border-radius: var(--border-radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 12px; color: var(--text-muted);">
+            <a href="{{ url_for('purchase.planner') }}" style="color: {% if low_stock_products > 0 %}var(--color-danger){% else %}var(--color-primary){% endif %}; text-decoration: none;">View Reorder List <i class="fa-solid fa-arrow-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+        </div>
+    </div>
+
+    <!-- Metric 3: Total Customers -->
+    <div class="glass-card hover-scale">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 500; text-transform: uppercase;">Total Customers</span>
+                <h2 style="font-size: 32px; font-family: var(--font-heading); margin-top: 8px; font-weight: 700;">{{ total_customers }}</h2>
+            </div>
+            <div style="background-color: var(--color-success-glow); color: var(--color-success); width: 45px; height: 45px; border-radius: var(--border-radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 12px; color: var(--text-muted);">
+            <a href="{{ url_for('customers.index') }}" style="color: var(--color-success); text-decoration: none;">View Directory <i class="fa-solid fa-arrow-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+        </div>
+    </div>
+
+    <!-- Metric 4: Total Credit Outstanding -->
+    <div class="glass-card hover-scale">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                <span style="font-size: 13px; color: var(--text-muted); font-weight: 500; text-transform: uppercase;">Total Outstanding Credit</span>
+                <h2 style="font-size: 32px; font-family: var(--font-heading); margin-top: 8px; font-weight: 700; color: var(--color-warning);">
+                    {{ total_pending_credit | currency }}
+                </h2>
+            </div>
+            <div style="background-color: var(--color-warning-glow); color: var(--color-warning); width: 45px; height: 45px; border-radius: var(--border-radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 12px; color: var(--text-muted);">
+            <a href="{{ url_for('credits.index') }}" style="color: var(--color-warning); text-decoration: none;">Manage Debtors <i class="fa-solid fa-arrow-right" style="font-size: 10px; margin-left: 4px;"></i></a>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- Quick Actions Panel -->
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 20px; font-weight: 600;"><i class="fa-solid fa-bolt" style="color: var(--color-primary); margin-right: 8px;"></i> Quick Actions</h3>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="{{ url_for('sales.new_sale') }}" class="btn btn-primary"><i class="fa-solid fa-cart-plus"></i> New Sale (POS)</a>
+            <a href="{{ url_for('inventory.index') }}#add" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> Add Product</a>
+            <a href="{{ url_for('customers.index') }}#add" class="btn btn-secondary"><i class="fa-solid fa-user-plus"></i> Add Customer</a>
+        </div>
+    </div>
+
+    <!-- App System Status -->
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 20px; font-weight: 600;"><i class="fa-solid fa-circle-nodes" style="color: var(--color-success); margin-right: 8px;"></i> System Information</h3>
+        <div style="font-size: 14px;">
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-glass);">
+                <span style="color: var(--text-muted);">Database:</span>
+                <span>Active</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-glass);">
+                <span style="color: var(--text-muted);">Current User:</span>
+                <span>{{ session.get('username') }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                <span style="color: var(--text-muted);">Development Mode:</span>
+                <span class="badge badge-success">Local Sandbox</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}StockWise - Shop Management{% endblock %}</title>
+
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#38bdf8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StockWise">
+    <meta name="application-name" content="StockWise">
+    <meta name="msapplication-TileColor" content="#0b0f19">
+    <meta name="description" content="Retail Inventory & Customer Credit Management System">
+
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-512x512.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-512x512.png') }}">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS Design Files -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Global Notifications Drawer -->
+    <div class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <div class="toast-content">
+                            {% if category == 'success' %}
+                                <i class="fa-solid fa-circle-check" style="color: var(--color-success); margin-right: 8px;"></i>
+                            {% elif category == 'danger' %}
+                                <i class="fa-solid fa-triangle-exclamation" style="color: var(--color-danger); margin-right: 8px;"></i>
+                            {% elif category == 'warning' %}
+                                <i class="fa-solid fa-circle-exclamation" style="color: var(--color-warning); margin-right: 8px;"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-info" style="color: var(--color-primary); margin-right: 8px;"></i>
+                            {% endif %}
+                            {{ message }}
+                        </div>
+                        <button class="toast-close"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Sidebar overlay for mobile (tap outside to close) -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation Drawer -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-chart-line"></i>
+                <h1>StockWise</h1>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-item {% if request.blueprint == 'dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('dashboard.index') }}" class="sidebar-link">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'inventory' %}active{% endif %}">
+                    <a href="{{ url_for('inventory.index') }}" class="sidebar-link">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span>Inventory</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'purchase' %}active{% endif %}">
+                    <a href="{{ url_for('purchase.planner') }}" class="sidebar-link">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Purchase Planner</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'customers' %}active{% endif %}">
+                    <a href="{{ url_for('customers.index') }}" class="sidebar-link">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Customers</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'credits' %}active{% endif %}">
+                    <a href="{{ url_for('credits.index') }}" class="sidebar-link">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Credit Ledger</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'sales' %}active{% endif %}">
+                    <a href="{{ url_for('sales.new_sale') }}" class="sidebar-link">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>POS Checkout</span>
+                    </a>
+                </li>
+                <li class="sidebar-item {% if request.blueprint == 'reports' %}active{% endif %}">
+                    <a href="{{ url_for('reports.index') }}" class="sidebar-link">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Analytics Reports</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                {% if session.get('username') %}
+                <div class="user-info">
+                    <div class="user-avatar">
+                        {{ session.get('username')[0].upper() }}
+                    </div>
+                    <div class="user-details">
+                        <h4>{{ session.get('username') }}</h4>
+                        <span>{{ session.get('role').upper() }}</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary" style="width: 100%; text-align: center;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <!-- Main Viewport Section -->
+        <main class="main-viewport">
+            <header class="top-navbar">
+                <button class="nav-toggle-btn" id="nav-toggle-btn" aria-label="Toggle Navigation">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="page-title">
+                    {% block page_header %}Dashboard{% endblock %}
+                </div>
+                <div class="top-navbar-actions">
+                    <span id="live-clock" style="font-size: 13px; color: var(--text-muted);">
+                        <i class="fa-regular fa-clock" style="margin-right: 6px;"></i>Loading Time...
+                    </span>
+                </div>
+            </header>
+
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation Bar (Mobile only) -->
+    <nav class="bottom-nav" aria-label="Mobile Navigation">
+        <div class="bottom-nav-inner">
+            <a href="{{ url_for('dashboard.index') }}" class="bottom-nav-item {% if request.blueprint == 'dashboard' %}active{% endif %}" aria-label="Dashboard">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+            <a href="{{ url_for('inventory.index') }}" class="bottom-nav-item {% if request.blueprint == 'inventory' %}active{% endif %}" aria-label="Inventory">
+                <i class="fa-solid fa-box-open"></i>
+                <span>Stock</span>
+            </a>
+            <a href="{{ url_for('sales.new_sale') }}" class="bottom-nav-item nav-pos {% if request.blueprint == 'sales' %}active{% endif %}" aria-label="POS Checkout">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span>POS</span>
+            </a>
+            <a href="{{ url_for('customers.index') }}" class="bottom-nav-item {% if request.blueprint == 'customers' %}active{% endif %}" aria-label="Customers">
+                <i class="fa-solid fa-users"></i>
+                <span>Customers</span>
+            </a>
+            <a href="{{ url_for('credits.index') }}" class="bottom-nav-item {% if request.blueprint == 'credits' %}active{% endif %}" aria-label="Credits">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Credits</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- PWA Install Banner -->
+    <div class="pwa-install-banner" id="pwa-install-banner">
+        <div class="pwa-install-icon">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div class="pwa-install-text">
+            <strong>Install StockWise</strong>
+            <span>Add to home screen for quick access</span>
+        </div>
+        <div class="pwa-install-actions">
+            <button class="btn-pwa-install" id="btn-pwa-install">Install</button>
+            <button class="btn-pwa-dismiss" id="btn-pwa-dismiss">Not now</button>
+        </div>
+    </div>
+
+    <!-- Scripts Section -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Real-time ticking clock in the header
+        function updateClock() {
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) {
+                const now = new Date();
+                const isNarrow = window.innerWidth < 480;
+                clockEl.innerHTML = `<i class="fa-regular fa-clock" style="margin-right: 6px;"></i>` + now.toLocaleString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true,
+                    month: isNarrow ? undefined : 'short',
+                    day: isNarrow ? undefined : 'numeric',
+                });
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

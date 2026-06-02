@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}StockWise - Outstanding Credits{% endblock %}
+{% block page_header %}Credit Ledger Management{% endblock %}
+
+{% block content %}
+<div class="grid-3" style="margin-bottom: 30px; align-items: start;">
+    
+    <!-- Left Columns: Debtors List -->
+    <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 30px;">
+        <div class="glass-card">
+            <h3 style="font-family: var(--font-heading); margin-bottom: 20px; font-weight: 600;">
+                <i class="fa-solid fa-users-viewfinder" style="color: var(--color-warning); margin-right: 8px;"></i>
+                Active Debtors
+            </h3>
+            
+            <div class="table-responsive">
+                <table class="table-glass">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Contact</th>
+                            <th>Outstanding Debt</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for debtor in debtors %}
+                        <tr>
+                            <td>
+                                <div style="font-weight: 600;">{{ debtor.name }}</div>
+                                <span style="font-size: 11px; color: var(--text-muted);">Customer ID: #{{ debtor.id }}</span>
+                            </td>
+                            <td>
+                                <div><i class="fa-solid fa-phone" style="font-size: 11px; color: var(--text-muted); margin-right: 6px;"></i>{{ debtor.phone }}</div>
+                            </td>
+                            <td>
+                                <span style="color: var(--color-danger); font-weight: 700; font-size: 15px;">
+                                    {{ debtor.current_balance | currency }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="{{ url_for('credits.ledger', customer_id=debtor.id) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">
+                                        <i class="fa-solid fa-clock-rotate-left"></i> View History Ledger
+                                    </a>
+                                    <button class="btn btn-primary btn-pay-now" data-id="{{ debtor.id }}" data-name="{{ debtor.name }}" data-balance="{{ debtor.current_balance }}" style="padding: 6px 12px; font-size: 12px;">
+                                        <i class="fa-solid fa-indian-rupee-sign"></i> Pay
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: var(--color-success); padding: 40px 0; font-weight: 550;">
+                                <i class="fa-solid fa-circle-check" style="font-size: 32px; margin-bottom: 12px; display: block; opacity: 0.5;"></i>
+                                No pending credits! All customer accounts are clean.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Record Payment Form -->
+    <div>
+        <div class="glass-card" id="payment-card-panel">
+            <h3 style="font-family: var(--font-heading); margin-bottom: 20px; font-weight: 600;">
+                <i class="fa-solid fa-receipt" style="color: var(--color-success); margin-right: 8px;"></i>
+                Record Payment
+            </h3>
+            
+            <form action="{{ url_for('credits.record_payment') }}" method="POST">
+                <!-- Select Customer -->
+                <div class="form-group">
+                    <label for="payment_customer_id" class="form-label">Select Debtor</label>
+                    <select name="customer_id" id="payment_customer_id" class="form-control" required>
+                        <option value="">-- Choose Debtor --</option>
+                        {% for cust in all_customers %}
+                            <option value="{{ cust.id }}" data-balance="{{ cust.current_balance }}">
+                                {{ cust.name }} (Outstanding: {{ cust.current_balance | currency }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Payment Amount -->
+                <div class="form-group">
+                    <label for="payment_amount" class="form-label">Payment Amount Received</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 15px; top: 11px; color: var(--text-muted); font-weight: 500;">₹</span>
+                        <input type="number" step="0.01" min="0.01" name="amount" id="payment_amount" class="form-control" placeholder="0.00" style="padding-left: 30px;" required>
+                    </div>
+                    <span id="max-payment-hint" style="font-size: 11px; color: var(--color-primary); margin-top: 4px; display: block; font-weight: 500;"></span>
+                </div>
+                
+                <!-- Notes -->
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="payment_notes" class="form-label">Notes / Remarks</label>
+                    <textarea name="notes" id="payment_notes" class="form-control" placeholder="e.g. Paid cash at shop counter" rows="3"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%;">
+                    <i class="fa-regular fa-floppy-disk"></i> Submit Payment
+                </button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const selectEl = document.getElementById('payment_customer_id');
+        const amountEl = document.getElementById('payment_amount');
+        const hintEl = document.getElementById('max-payment-hint');
+        
+        // Update max input validation and hint label when selecting customer
+        selectEl.addEventListener('change', function() {
+            const selectedOpt = this.options[this.selectedIndex];
+            const maxVal = selectedOpt.getAttribute('data-balance');
+            
+            if (maxVal && parseFloat(maxVal) > 0) {
+                amountEl.setAttribute('max', maxVal);
+                hintEl.textContent = `Maximum allowed payment: ₹${parseFloat(maxVal).toFixed(2)}`;
+            } else {
+                amountEl.removeAttribute('max');
+                hintEl.textContent = '';
+            }
+        });
+        
+        // Bind click on "Pay" button inside table rows to auto-populate select form
+        document.querySelectorAll('.btn-pay-now').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const customerId = this.getAttribute('data-id');
+                const name = this.getAttribute('data-name');
+                const balance = this.getAttribute('data-balance');
+                
+                selectEl.value = customerId;
+                // Trigger change event programmatically to update limits/hints
+                selectEl.dispatchEvent(new Event('change'));
+                
+                // Prefill amount input with full balance for quick checkout
+                amountEl.value = parseFloat(balance).toFixed(2);
+                
+                // Scroll form panel into view on small screens
+                document.getElementById('payment-card-panel').scrollIntoView({ behavior: 'smooth' });
+                
+                // Highlight input
+                amountEl.focus();
+            });
+        });
+    });
+</script>
+{% endblock %}

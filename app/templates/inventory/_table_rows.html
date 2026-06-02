@@ -1,0 +1,50 @@
+{% for product in products %}
+<tr id="product-row-{{ product.id }}">
+    <td>
+        <div style="font-weight: 600;">{{ product.name }}</div>
+        {% if product.barcode %}
+            <span style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-barcode"></i> {{ product.barcode }}</span>
+        {% endif %}
+    </td>
+    <td><span class="badge badge-info">{{ product.category }}</span></td>
+    <td>{{ product.purchase_price | currency }}</td>
+    <td>{{ product.selling_price | currency }}</td>
+    <td>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <!-- Instant Stock Subtract -->
+            <button class="btn btn-secondary btn-stock-adjust" data-id="{{ product.id }}" data-change="-1" style="padding: 2px 8px; font-size: 11px;">-</button>
+            <span id="stock-val-{{ product.id }}" style="font-weight: 600; width: 30px; text-align: center;">{{ product.stock_quantity }}</span>
+            <!-- Instant Stock Add -->
+            <button class="btn btn-secondary btn-stock-adjust" data-id="{{ product.id }}" data-change="1" style="padding: 2px 8px; font-size: 11px;">+</button>
+        </div>
+    </td>
+    <td>
+        <span id="stock-badge-{{ product.id }}" class="badge {% if product.is_low_stock %}badge-danger{% else %}badge-success{% endif %}">
+            {% if product.is_low_stock %}
+                Low Stock (&le;{{ product.min_stock_level }})
+            {% else %}
+                In Stock
+            {% endif %}
+        </span>
+    </td>
+    <td>
+        <div style="display: flex; gap: 8px;">
+            <a href="{{ url_for('inventory.edit', id=product.id) }}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">
+                <i class="fa-regular fa-pen-to-square"></i> Edit
+            </a>
+            <form action="{{ url_for('inventory.delete', id=product.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this product?');" style="display: inline;">
+                <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px; background-color: rgba(239, 68, 68, 0.15); color: var(--color-danger); border: 1px solid rgba(239, 68, 68, 0.2);">
+                    <i class="fa-regular fa-trash-can"></i> Delete
+                </button>
+            </form>
+        </div>
+    </td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+        <i class="fa-solid fa-box-open" style="font-size: 32px; margin-bottom: 12px; display: block; opacity: 0.5;"></i>
+        No products found in inventory.
+    </td>
+</tr>
+{% endfor %}
