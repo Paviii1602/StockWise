@@ -1,12 +1,144 @@
 {% extends "base.html" %}
-{% block title %}StockWise - Analytics & Reports{% endblock %}
+{% block title %}StockWise - Analytics Reports{% endblock %}
 {% block page_header %}Analytics Reports{% endblock %}
+
 {% block content %}
-<div class="glass-card">
-    <h3 style="font-family: var(--font-heading); margin-bottom: 15px; font-weight: 600;">
-        <i class="fa-solid fa-chart-pie" style="color: var(--color-primary); margin-right: 8px;"></i>
-        Business Reporting Center
-    </h3>
-    <p style="color: var(--text-muted); margin-bottom: 20px;">This module generates date-range reports for sales, credit outstanding totals, inventory value audits, and exports CSV lists. (Implementation coming up in Module 9).</p>
+<div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 100px;">
+
+    <!-- Summary Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;">
+        <div class="glass-card" style="text-align:center; padding: 20px 16px;">
+            <i class="fa-solid fa-indian-rupee-sign" style="font-size:28px; color:var(--color-success); margin-bottom:10px; display:block;"></i>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--color-success);">{{ summary.today_sales | currency }}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Today's Sales</div>
+        </div>
+        <div class="glass-card" style="text-align:center; padding: 20px 16px;">
+            <i class="fa-solid fa-calendar-week" style="font-size:28px; color:var(--color-primary); margin-bottom:10px; display:block;"></i>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--color-primary);">{{ summary.week_sales | currency }}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">This Week</div>
+        </div>
+        <div class="glass-card" style="text-align:center; padding: 20px 16px;">
+            <i class="fa-solid fa-calendar" style="font-size:28px; color:var(--color-warning); margin-bottom:10px; display:block;"></i>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--color-warning);">{{ summary.month_sales | currency }}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">This Month</div>
+        </div>
+        <div class="glass-card" style="text-align:center; padding: 20px 16px;">
+            <i class="fa-solid fa-wallet" style="font-size:28px; color:var(--color-danger); margin-bottom:10px; display:block;"></i>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--color-danger);">{{ summary.total_credit | currency }}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Pending Credits</div>
+        </div>
+        <div class="glass-card" style="text-align:center; padding: 20px 16px;">
+            <i class="fa-solid fa-boxes-stacked" style="font-size:28px; color:#a78bfa; margin-bottom:10px; display:block;"></i>
+            <div style="font-size:1.4rem; font-weight:800; color:#a78bfa;">{{ summary.total_products }}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Products</div>
+        </div>
+        <div class="glass-card" style="text-align:center; padding: 20px 16px;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size:28px; color:var(--color-danger); margin-bottom:10px; display:block;"></i>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--color-danger);">{{ summary.low_stock }}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Low Stock</div>
+        </div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <h3 style="font-family:var(--font-heading); font-weight:600; margin:0;">
+                <i class="fa-solid fa-receipt" style="color:var(--color-success); margin-right:8px;"></i>
+                Recent Sales
+            </h3>
+            <a href="{{ url_for('reports.export_sales') }}" class="btn btn-secondary" style="padding:6px 14px; font-size:12px;">
+                <i class="fa-solid fa-download"></i> Export CSV
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Paid</th>
+                        <th>Credit</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in recent_sales %}
+                    <tr>
+                        <td data-label="Sale ID">#{{ sale.id }}</td>
+                        <td data-label="Customer">{{ sale.customer.name if sale.customer else 'Walk-in' }}</td>
+                        <td data-label="Total" style="font-weight:700;">{{ sale.total_amount | currency }}</td>
+                        <td data-label="Paid" style="color:var(--color-success);">{{ sale.paid_amount | currency }}</td>
+                        <td data-label="Credit" style="color:var(--color-danger);">{{ sale.credit_amount | currency }}</td>
+                        <td data-label="Date" style="font-size:12px; color:var(--text-muted);">{{ sale.sale_date.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px 0;">No sales recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="glass-card">
+        <h3 style="font-family:var(--font-heading); font-weight:600; margin-bottom:16px;">
+            <i class="fa-solid fa-triangle-exclamation" style="color:var(--color-danger); margin-right:8px;"></i>
+            Low Stock Alert
+        </h3>
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr><th>Product</th><th>Category</th><th>Current Stock</th><th>Min Level</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in low_stock_products %}
+                    <tr>
+                        <td data-label="Product" style="font-weight:600;">{{ p.name }}</td>
+                        <td data-label="Category"><span class="badge badge-info">{{ p.category }}</span></td>
+                        <td data-label="Current Stock" style="color:var(--color-danger); font-weight:700;">{{ p.stock_quantity }}</td>
+                        <td data-label="Min Level" style="color:var(--text-muted);">{{ p.min_stock_level }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:var(--color-success); padding:30px 0;">
+                            <i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>All products well stocked!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Top Customers by Credit -->
+    <div class="glass-card">
+        <h3 style="font-family:var(--font-heading); font-weight:600; margin-bottom:16px;">
+            <i class="fa-solid fa-users" style="color:var(--color-warning); margin-right:8px;"></i>
+            Top Credit Debtors
+        </h3>
+        <div class="table-responsive">
+            <table class="table-glass">
+                <thead>
+                    <tr><th>Customer</th><th>Phone</th><th>Outstanding Balance</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in top_debtors %}
+                    <tr>
+                        <td data-label="Customer" style="font-weight:600;">{{ c.name }}</td>
+                        <td data-label="Phone" style="color:var(--text-muted);">{{ c.phone }}</td>
+                        <td data-label="Outstanding" style="color:var(--color-danger); font-weight:700;">{{ c.current_balance | currency }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:var(--color-success); padding:30px 0;">No outstanding credits!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 {% endblock %}

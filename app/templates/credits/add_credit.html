@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}StockWise - Add Credit{% endblock %}
+{% block page_header %}Add Customer Credit{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 0 auto; padding-bottom: 100px;">
+    <div class="glass-card">
+        <h3 style="font-family: var(--font-heading); margin-bottom: 20px; font-weight: 600;">
+            <i class="fa-solid fa-plus-circle" style="color: var(--color-danger); margin-right: 8px;"></i>
+            Record Customer Credit
+        </h3>
+        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
+            Use this when a customer takes goods on credit without going through POS checkout.
+        </p>
+
+        <form action="{{ url_for('credits.add_credit') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">Select Customer</label>
+                <select name="customer_id" class="form-control" required>
+                    <option value="">-- Choose Customer --</option>
+                    {% for cust in customers %}
+                    <option value="{{ cust.id }}">{{ cust.name }} (Current: {{ cust.current_balance | currency }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Credit Amount</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 15px; top: 11px; color: var(--text-muted); font-weight: 500;">₹</span>
+                    <input type="number" name="amount" class="form-control" placeholder="0.00"
+                           style="padding-left: 30px;" step="0.01" min="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+                <label class="form-label">Notes / What was purchased</label>
+                <textarea name="notes" class="form-control" rows="3"
+                          placeholder="e.g. 2kg rice, 1L oil taken on credit"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+                <a href="{{ url_for('credits.index') }}" class="btn btn-secondary" style="flex:1; text-align:center;">
+                    <i class="fa-solid fa-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-danger" style="flex:2;">
+                    <i class="fa-solid fa-plus"></i> Add Credit
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

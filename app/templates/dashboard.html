@@ -4,7 +4,7 @@
 {% block page_header %}Dashboard Overview{% endblock %}
 
 {% block content %}
-<div class="grid-4" style="margin-bottom: 30px;">
+<div class="grid-4" style="margin-bottom: 20px;">
     <!-- Metric 1: Total Products -->
     <div class="glass-card hover-scale" style="position: relative; overflow: hidden;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -82,25 +82,6 @@
             <a href="{{ url_for('sales.new_sale') }}" class="btn btn-primary"><i class="fa-solid fa-cart-plus"></i> New Sale (POS)</a>
             <a href="{{ url_for('inventory.index') }}#add" class="btn btn-secondary"><i class="fa-solid fa-plus"></i> Add Product</a>
             <a href="{{ url_for('customers.index') }}#add" class="btn btn-secondary"><i class="fa-solid fa-user-plus"></i> Add Customer</a>
-        </div>
-    </div>
-
-    <!-- App System Status -->
-    <div class="glass-card">
-        <h3 style="font-family: var(--font-heading); margin-bottom: 20px; font-weight: 600;"><i class="fa-solid fa-circle-nodes" style="color: var(--color-success); margin-right: 8px;"></i> System Information</h3>
-        <div style="font-size: 14px;">
-            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-glass);">
-                <span style="color: var(--text-muted);">Database:</span>
-                <span>Active</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-glass);">
-                <span style="color: var(--text-muted);">Current User:</span>
-                <span>{{ session.get('username') }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding: 8px 0;">
-                <span style="color: var(--text-muted);">Development Mode:</span>
-                <span class="badge badge-success">Local Sandbox</span>
-            </div>
         </div>
     </div>
 </div>

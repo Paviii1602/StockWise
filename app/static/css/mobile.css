@@ -261,7 +261,7 @@
 
     /* Cards on mobile */
     .glass-card {
-        padding: 16px;
+        padding: 20px;
     }
 
     /* Tables scroll horizontally on mobile */
@@ -353,4 +353,74 @@
 
 .ptr-indicator.visible {
     opacity: 1;
+}
+
+@media (max-width: 768px) {
+    table thead { display: none !important; }
+
+    table tbody tr {
+        display: block !important;
+        background: var(--bg-card, #1a1f2e);
+        border-radius: 14px;
+        margin-bottom: 14px;
+        padding: 12px 16px;
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    table tbody td {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border: none !important;
+        border-bottom: 1px solid rgba(255,255,255,0.05) !important;
+        font-size: 0.875rem;
+    }
+
+    table tbody td:last-child {
+        border-bottom: none !important;
+    }
+
+    table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        font-size: 0.72rem;
+        color: var(--text-muted, #8899aa);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        flex-shrink: 0;
+        margin-right: 12px;
+    }
+}
+
+/* ============================================
+   CREDITS PAGE — Stack columns on mobile
+   ============================================ */
+@media (max-width: 768px) {
+
+    /* Stack the 2-column grid into single column */
+    .grid-3 {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 20px !important;
+    }
+
+    /* Make both cards full width */
+    .grid-3 > div {
+        width: 100% !important;
+        grid-column: unset !important;
+    }
+
+    /* Fix the Record Payment form width */
+    #payment-card-panel {
+        width: 100% !important;
+    }
+
+    /* Fix select dropdown cut off */
+    #payment-card-panel select,
+    #payment-card-panel input,
+    #payment-card-panel textarea {
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
 }

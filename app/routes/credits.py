@@ -86,3 +86,41 @@ def ledger(customer_id):
 # Helper function inside module since filters are registered in __init__.py
 def currency_helper_raw(value):
     return f"₹{float(value):,.2f}"
+
+# ADD THIS to your existing app/routes/credits.py
+# This adds the "Add Credit" feature for customers
+
+@credits_bp.route('/credits/add', methods=['GET', 'POST'])
+@login_required
+def add_credit():
+    """Manually add credit to a customer (e.g. when they buy on credit without POS)"""
+    customers = Customer.query.order_by(Customer.name).all()
+
+    if request.method == 'POST':
+        customer_id = request.form.get('customer_id')
+        amount = float(request.form.get('amount', 0))
+        notes = request.form.get('notes', '')
+
+        if not customer_id or amount <= 0:
+            flash('Please select a customer and enter a valid amount.', 'danger')
+            return redirect(url_for('credits.add_credit'))
+
+        customer = Customer.query.get_or_404(customer_id)
+        balance_before = float(customer.current_balance)
+        customer.current_balance = balance_before + amount
+
+        txn = CreditTransaction(
+            customer_id=customer.id,
+            transaction_type='CREDIT',
+            amount=amount,
+            balance_before=balance_before,
+            balance_after=float(customer.current_balance),
+            notes=notes or 'Manual credit entry'
+        )
+        db.session.add(txn)
+        db.session.commit()
+
+        flash(f'Credit of ₹{amount:.2f} added to {customer.name}.', 'success')
+        return redirect(url_for('credits.index'))
+
+    return render_template('credits/add_credit.html', customers=customers)
